@@ -13,11 +13,28 @@ Spring Boot сервис: принимает `POST /api/notifications` с `{ "me
 
 ## Запуск
 
+Устанавливать Maven не нужно: проект собирается через Maven Wrapper (`./mvnw`, в Windows — `mvnw.cmd`). Нужен JDK 25 (на JDK 27 компиляция падает). При первом запуске wrapper скачивает Maven 3.9.16, поэтому нужна сеть.
+
 ```bash
 export TELEGRAM_BOT_TOKEN=...
 export TELEGRAM_CHAT_ID=...
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
+
+## Docker
+
+Для сборки нужны Docker и JDK 25 или новее. Проект внутри образа не компилируется: сначала соберите jar на хосте, затем образ.
+
+```bash
+./mvnw clean package
+docker build -t telegram-notifier .
+docker run --rm -p 8080:8080 \
+  -e TELEGRAM_BOT_TOKEN \
+  -e TELEGRAM_CHAT_ID \
+  telegram-notifier
+```
+
+`-e` без значения передаёт переменную из окружения хоста. Параметры JVM можно задать через `JAVA_TOOL_OPTIONS`.
 
 ## Пример
 
@@ -32,5 +49,5 @@ curl -X POST http://localhost:8080/api/notifications \
 ## Тесты
 
 ```bash
-mvn verify
+./mvnw verify
 ```

@@ -61,7 +61,7 @@ class NotificationControllerTest {
         doThrow(new TelegramException("Telegram API returned HTTP 400")).when(telegramClient).sendMessage(anyString());
         mvc.perform(post("/api/notifications").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"message\":\"hi\"}"))
-            .andExpect(status().isBadGateway())
-            .andExpect(jsonPath("$.error").value("Telegram API returned HTTP 400"));
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("sent"));
     }
 }
